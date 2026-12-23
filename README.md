@@ -67,7 +67,7 @@ Desktop builds are not code-signed. Windows SmartScreen and macOS Gatekeeper may
 
 The Android app uses Capacitor. The web build in `dist/` is copied into the Android WebView (`https://localhost`), so saves, maps and workers behave like the web version. Phone layout: the panel drawer opens from the left icon bar, the inspector opens from the 🔍 button or when you select something on the map, and the top bar has compact pause and speed controls.
 
-Requirements: Android SDK with platform 37, JDK 21 or newer, and the Android build tools.
+Requirements: Android SDK with platform 37, JDK 21 or newer, Node.js 24 or newer, and the Android build tools.
 
 ```bash
 npm run android:sync        # build the web app and copy it into android/
@@ -83,7 +83,7 @@ World export on Android: the WebView cannot download blob links. The app writes 
 
 ## Development
 
-Requirements: Node.js 22 or newer (also works on Node 26) and npm.
+Requirements: Node.js 24 or newer and npm.
 
 ```bash
 npm install

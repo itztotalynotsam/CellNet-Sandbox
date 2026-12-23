@@ -120,5 +120,8 @@
       "artifactName": "CellNet-Sandbox-${version}-${arch}.${ext}"
     },
     "publish": null
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

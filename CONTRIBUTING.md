@@ -19,7 +19,7 @@ npm install
 npm run dev
 ```
 
-Requirements: Node.js 22 or newer and npm.
+Requirements: Node.js 24 or newer and npm.
 
 Check your change before you open a pull request:
 
