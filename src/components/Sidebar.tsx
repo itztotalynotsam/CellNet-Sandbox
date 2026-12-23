@@ -24,7 +24,7 @@ const ITEMS: { id: PanelId; label: string; glyph: string; hint: string; group: s
   { id: 'stats', label: 'Stats', glyph: '⧉', hint: 'All statistics, tech and spectrum — copy to clipboard', group: 'Business' },
 ];
 
-export default function Sidebar() {
+export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const active = useApp((s) => s.activePanel);
   const setPanel = useApp((s) => s.setPanel);
   const world = useApp((s) => s.world);
@@ -72,7 +72,7 @@ export default function Sidebar() {
             <div key={it.id}>
               {showGroup && <div className="hidden px-4 pb-1 pt-2.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-slate-600 lg:block">{it.group}</div>}
               <button
-                onClick={() => setPanel(it.id)}
+                onClick={() => { setPanel(it.id); onNavigate?.(); }}
                 title={`${it.label} — ${it.hint}`}
                 className={`group mx-1.5 mb-0.5 flex w-[calc(100%-12px)] items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-left transition lg:px-2.5 ${
                   on ? 'cn-nav-active text-cyan-100' : 'text-slate-400 hover:bg-slate-800/40 hover:text-slate-100'
@@ -91,7 +91,7 @@ export default function Sidebar() {
         })}
         {hasCareer && (
           <button
-            onClick={() => setPanel('career')}
+            onClick={() => { setPanel('career'); onNavigate?.(); }}
             className="mx-1.5 mt-1 hidden w-[calc(100%-12px)] rounded-lg border border-amber-700/50 bg-amber-500/10 px-2.5 py-1.5 text-left text-[11px] font-medium text-amber-200 hover:bg-amber-500/15 lg:block"
           >
             {world?.mode === 'turnaround' ? '⚠ Turnaround mode' : '★ Career campaign'}

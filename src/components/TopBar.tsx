@@ -16,7 +16,7 @@ export function speedLabel(speed: number): string {
   return `${speed}× · ${speed} sim h / real s`;
 }
 
-export default function TopBar() {
+export default function TopBar({ onOpenInspector }: { onOpenInspector?: () => void }) {
   const world = useApp((s) => s.world);
   const revision = useApp((s) => s.revision);
   const dirty = useApp((s) => s.dirty);
@@ -37,7 +37,7 @@ export default function TopBar() {
   const isPlayer = player && player.isPlayer;
 
   return (
-    <header className="flex h-[56px] shrink-0 items-center gap-2 border-b border-slate-800/70 bg-[#060b17]/85 px-3 backdrop-blur-xl">
+    <header className="flex h-[calc(56px+env(safe-area-inset-top))] shrink-0 items-center gap-2 border-b border-slate-800/70 bg-[#060b17]/85 px-3 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
       <div className="flex min-w-0 items-center gap-2.5">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
@@ -107,6 +107,32 @@ export default function TopBar() {
           <div className="text-[9px] font-semibold uppercase tracking-[0.14em] text-slate-500">Subscribers</div>
           <div className="cn-num text-[12px] font-semibold text-slate-100">{fmtNumber(player?.subscribers ?? 0)}</div>
         </div>
+
+        {/* compact mobile simulation clock: pause/play + speed cycle */}
+        <div className="flex items-center gap-1 md:hidden">
+          <button
+            className="rounded-lg border border-slate-700/70 bg-slate-800/50 px-2 py-1.5 text-[11px] text-slate-200"
+            title={paused ? 'Resume simulation' : 'Pause simulation'}
+            onClick={() => setSpeed(paused ? SPEEDS[1] : 0)}
+          >
+            {paused ? '▶' : '⏸'}
+          </button>
+          <button
+            className="cn-num rounded-lg border border-slate-700/70 bg-slate-800/50 px-2 py-1.5 text-[10px] font-semibold text-slate-300"
+            title={`Simulation speed — ${speedLabel(world.speed)}. Tap to change.`}
+            onClick={() => setSpeed(paused || speedIdx >= SPEEDS.length - 1 ? SPEEDS[1] : SPEEDS[speedIdx + 1])}
+          >
+            {paused ? '1×' : `${world.speed}×`}
+          </button>
+        </div>
+
+        <button
+          className="rounded-lg border border-slate-700/70 bg-slate-800/50 px-2.5 py-1.5 text-[11px] font-medium text-slate-300 transition hover:bg-slate-800 lg:hidden"
+          onClick={onOpenInspector}
+          title="Open inspector (location, site, cell, building)"
+        >
+          🔍
+        </button>
 
         <button
           className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition ${

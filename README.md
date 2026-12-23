@@ -10,8 +10,9 @@
 
 - **Browser (GitHub Pages):** <https://itztotalynotsam.github.io/CellNet-Sandbox/>
 - **Desktop app (Windows, macOS, Linux):** download the latest installer from [Releases](https://github.com/itztotalynotsam/CellNet-Sandbox/releases).
+- **Android:** download the latest `CellNet-Sandbox-*-android.apk` from [Releases](https://github.com/itztotalynotsam/CellNet-Sandbox/releases). Allow installs from unknown sources, then open the APK.
 
-The desktop app is an Electron wrapper of the same game. It runs offline for the app shell and stores saves on your computer. Map tiles, terrain and building data still load from the internet.
+The desktop app is an Electron wrapper of the same game. The Android app is a Capacitor wrapper of the same game. Both run offline for the app shell and store saves on your device. Map tiles, terrain and building data still load from the internet.
 
 ## Features
 
@@ -62,6 +63,24 @@ git push origin v1.0.0
 
 Desktop builds are not code-signed. Windows SmartScreen and macOS Gatekeeper may show a warning.
 
+## Android app
+
+The Android app uses Capacitor. The web build in `dist/` is copied into the Android WebView (`https://localhost`), so saves, maps and workers behave like the web version. Phone layout: the panel drawer opens from the left icon bar, the inspector opens from the 🔍 button or when you select something on the map, and the top bar has compact pause and speed controls.
+
+Requirements: Android SDK with platform 37, JDK 21 or newer, and the Android build tools.
+
+```bash
+npm run android:sync        # build the web app and copy it into android/
+cd android
+./gradlew assembleDebug     # APK at android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+On Windows use `gradlew.bat assembleDebug`. To open the project in Android Studio, open the `android/` folder.
+
+The release workflow builds the Android APK on every release and attaches it to the GitHub Release. The APK is signed with the debug key, so it is for sideloading, not for the Play Store.
+
+World export on Android: the WebView cannot download blob links. The app writes the JSON export to its cache and opens the system share sheet, so you can save or send the file.
+
 ## Development
 
 Requirements: Node.js 22 or newer (also works on Node 26) and npm.
@@ -82,6 +101,7 @@ bun scripts/smokeSim.ts   # simulation smoke checks (needs Bun)
 
 ```
 electron/          Electron main process (app:// protocol, window, menu)
+android/           Capacitor Android project (WebView shell, icons, splash, manifest)
 src/sim/           Simulation: radio, coverage, spectrum, economy, customers, AI, research, partners, reactions, advisor
 src/data/          Countries, bands, devices, segments, frontier spectrum
 src/map/           2D MapLibre and 3D Cesium maps, buildings, terrain

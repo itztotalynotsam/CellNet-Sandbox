@@ -469,16 +469,36 @@ export const useApp = create<AppState>((set, get) => {
         app: 'cellnet-sandbox', format: 'world-export', exportedAt: new Date().toISOString(),
         world: structuredClone(w), buildings: allBuildingRecords(),
       };
-      const blob = new Blob([JSON.stringify(file)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${w.name.replace(/[^a-z0-9-_]+/gi, '_')}.cellnet.json`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
-      get().toast('World exported as JSON', 'success');
+      const json = JSON.stringify(file);
+      const filename = `${w.name.replace(/[^a-z0-9-_]+/gi, '_')}.cellnet.json`;
+      // The Android WebView cannot download blob links. On native platforms save the
+      // export to the app cache and open the system share sheet instead.
+      void (async () => {
+        try {
+          const { Capacitor } = await import('@capacitor/core');
+          if (Capacitor.isNativePlatform()) {
+            const { Filesystem, Directory, Encoding } = await import('@capacitor/filesystem');
+            const { Share } = await import('@capacitor/share');
+            const res = await Filesystem.writeFile({ path: filename, data: json, directory: Directory.Cache, encoding: Encoding.UTF8 });
+            await Share.share({ title: filename, text: 'CellNet Sandbox world export', url: res.uri, dialogTitle: 'Export world' });
+            get().toast('World export ready to share', 'success');
+            return;
+          }
+        } catch (e) {
+          get().toast(`Export failed: ${e instanceof Error ? e.message : String(e)}`, 'error');
+          return;
+        }
+        const blob = new Blob([json], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        get().toast('World exported as JSON', 'success');
+      })();
     },
 
     importWorld: async (text) => {

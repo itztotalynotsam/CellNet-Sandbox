@@ -90,8 +90,55 @@ jobs:
             release/*.yml
             release/*.blockmap
 
+  android:
+    needs: prepare
+    if: needs.prepare.outputs.should_build == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build web app and sync Android project
+        run: npm run android:sync
+
+      - name: Sync app version
+        run: |
+          VERSION=${{ needs.prepare.outputs.version }}
+          sed -i -E "s/versionName \"[^\"]*\"/versionName \"$VERSION\"/" android/app/build.gradle
+
+      - name: Build APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: cellnet-sandbox-android
+          if-no-files-found: error
+          path: android/app/build/outputs/apk/debug/*.apk
+
   release:
-    needs: [prepare, build]
+    needs: [prepare, build, android]
     if: needs.prepare.outputs.should_build == 'true'
     runs-on: ubuntu-latest
     steps:

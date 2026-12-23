@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useRef } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { useApp, type PanelId } from './store/appStore';
 import TopBar from './components/TopBar';
 import Sidebar from './components/Sidebar';
@@ -146,6 +146,25 @@ export default function App() {
   const saveNow = useApp((s) => s.saveNow);
   const cancelPlacing = useApp((s) => s.cancelPlacing);
   const clearSelection = useApp((s) => s.clearSelection);
+  const selectedPoint = useApp((s) => s.selectedPoint);
+  const selectedSiteId = useApp((s) => s.selectedSiteId);
+  const selectedCellId = useApp((s) => s.selectedCellId);
+  const selectedBuildingId = useApp((s) => s.selectedBuildingId);
+  // Mobile drawers: panel drawer (left) and inspector drawer (right).
+  const [panelOpen, setPanelOpen] = useState(false);
+  const [inspectorOpen, setInspectorOpen] = useState(false);
+  const selectionKey = selectedPoint
+    ? `point:${selectedPoint.lat},${selectedPoint.lng}`
+    : selectedCellId
+      ? `cell:${selectedCellId}`
+      : selectedBuildingId
+        ? `building:${selectedBuildingId}`
+        : selectedSiteId
+          ? `site:${selectedSiteId}`
+          : '';
+  useEffect(() => {
+    if (selectionKey) setInspectorOpen(true);
+  }, [selectionKey]);
   const initedRef = useRef(false);
 
   useEffect(() => {
@@ -213,10 +232,23 @@ export default function App() {
       <div className="cn-glow" aria-hidden />
       {world ? (
         <>
-          <TopBar />
+          <TopBar onOpenInspector={() => setInspectorOpen(true)} />
           <div className="relative z-[1] flex min-h-0 flex-1">
-            <Sidebar />
-            <aside className="cn-panel hidden w-[344px] shrink-0 flex-col overflow-hidden border-r border-slate-800/60 md:flex xl:w-[392px]">
+            <Sidebar onNavigate={() => setPanelOpen(true)} />
+            {panelOpen && (
+              <div className="fixed inset-0 z-30 bg-black/60 md:hidden" onClick={() => setPanelOpen(false)} />
+            )}
+            <aside
+              className={`cn-panel fixed inset-y-0 left-[58px] z-40 flex w-[min(360px,calc(100vw-58px))] flex-col overflow-hidden border-r border-slate-800/60 transition-transform duration-200 md:static md:z-auto md:w-[344px] md:translate-x-0 xl:w-[392px] ${
+                panelOpen ? 'translate-x-0' : '-translate-x-[120%] md:translate-x-0'
+              }`}
+            >
+              <div className="flex items-center justify-between border-b border-slate-800/60 px-3 py-2 md:hidden">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Panel</span>
+                <button className="rounded-lg border border-slate-700/70 bg-slate-800/50 px-2 py-1 text-[11px] text-slate-300" onClick={() => setPanelOpen(false)}>
+                  ✕ Close
+                </button>
+              </div>
               <div className="min-h-0 flex-1 overflow-hidden">
                 <Suspense fallback={<div className="p-4 text-xs text-slate-500">Loading panel…</div>}>
                   <PanelComp />
@@ -229,7 +261,20 @@ export default function App() {
               </div>
               <BottomPanel />
             </main>
-            <aside className="cn-panel hidden w-[330px] shrink-0 flex-col overflow-hidden border-l border-slate-800/60 lg:flex xl:w-[356px]">
+            {inspectorOpen && (
+              <div className="fixed inset-0 z-30 bg-black/60 lg:hidden" onClick={() => setInspectorOpen(false)} />
+            )}
+            <aside
+              className={`cn-panel fixed inset-y-0 right-0 z-40 flex w-[min(380px,calc(100vw-44px))] flex-col overflow-hidden border-l border-slate-800/60 transition-transform duration-200 lg:static lg:z-auto lg:w-[330px] lg:translate-x-0 xl:w-[356px] ${
+                inspectorOpen ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'
+              }`}
+            >
+              <div className="flex items-center justify-between border-b border-slate-800/60 px-3 py-2 pt-[env(safe-area-inset-top)] lg:hidden">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Inspector</span>
+                <button className="rounded-lg border border-slate-700/70 bg-slate-800/50 px-2 py-1 text-[11px] text-slate-300" onClick={() => setInspectorOpen(false)}>
+                  ✕ Close
+                </button>
+              </div>
               <AdvisorDock />
               <div className="min-h-0 flex-1 overflow-hidden">
                 <RightPanel />

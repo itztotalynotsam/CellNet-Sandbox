@@ -219,7 +219,7 @@ export default function Workspace() {
           </button>
         </div>
 
-        <div className="pointer-events-auto flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-[#0b1524]/95 px-2 py-1.5 shadow-lg backdrop-blur">
+        <div className="pointer-events-auto flex max-w-full flex-wrap items-center gap-1.5 rounded-lg border border-slate-700/80 bg-[#0b1524]/95 px-2 py-1.5 shadow-lg backdrop-blur">
           <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Coverage</span>
           <select
             className="rounded border border-slate-700 bg-slate-900 px-1.5 py-1 text-xs text-slate-200 outline-none"
@@ -334,8 +334,8 @@ export default function Workspace() {
         </div>
       )}
 
-      {/* status: bottom-left */}
-      <div className="pointer-events-none absolute bottom-3 left-3 z-10 flex flex-col gap-1 text-[10px] text-slate-400">
+      {/* status: bottom-left (desktop only) */}
+      <div className="pointer-events-none absolute bottom-3 left-3 z-10 hidden flex-col gap-1 text-[10px] text-slate-400 md:flex">
         <div className="rounded border border-slate-800/80 bg-[#0b1524]/85 px-2 py-1 backdrop-blur">
           Terrain:{' '}
           {terrainInfo ? (

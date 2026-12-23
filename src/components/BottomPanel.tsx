@@ -12,7 +12,8 @@ export default function BottomPanel() {
   const world = useApp((s) => s.world);
   // revision bumps on every simulation tick / action; needed to refresh the live event feed.
   const revision = useApp((s) => s.revision);
-  const [open, setOpen] = useState(true);
+  // On phones the feed starts collapsed to leave room for the map.
+  const [open, setOpen] = useState(() => typeof window === 'undefined' || window.innerWidth >= 768);
   const [filter, setFilter] = useState<'all' | 'warning' | 'alarm' | 'info'>('all');
   const [cat, setCat] = useState('all');
   if (!world) return null;
@@ -23,15 +24,15 @@ export default function BottomPanel() {
   const warnings = world.events.filter((e) => e.severity === 'warning').length;
 
   return (
-    <section className="shrink-0 border-t border-slate-800 bg-[#080f1c]">
+    <section className="shrink-0 border-t border-slate-800 bg-[#080f1c] pb-[env(safe-area-inset-bottom)]">
       <header className="flex h-8 items-center gap-2 px-3">
-        <button className="text-[11px] text-slate-400 hover:text-slate-200" onClick={() => setOpen((v) => !v)} title="Toggle event panel">
+        <button className="shrink-0 text-[11px] text-slate-400 hover:text-slate-200" onClick={() => setOpen((v) => !v)} title="Toggle event panel">
           {open ? '▾' : '▸'} Network events
         </button>
         <span className="rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 text-[10px] text-slate-400">{world.events.length}</span>
-        {warnings > 0 && <span className="rounded border border-amber-700/60 bg-amber-500/10 px-1.5 py-0.5 text-[10px] text-amber-300">{warnings} warnings</span>}
-        {alarms > 0 && <span className="rounded border border-red-700/60 bg-red-500/10 px-1.5 py-0.5 text-[10px] text-red-300">{alarms} alarms</span>}
-        <div className="ml-auto flex items-center gap-1.5">
+        {warnings > 0 && <span className="hidden rounded border border-amber-700/60 bg-amber-500/10 px-1.5 py-0.5 text-[10px] text-amber-300 sm:inline">{warnings} warnings</span>}
+        {alarms > 0 && <span className="hidden rounded border border-red-700/60 bg-red-500/10 px-1.5 py-0.5 text-[10px] text-red-300 sm:inline">{alarms} alarms</span>}
+        <div className="ml-auto hidden items-center gap-1.5 sm:flex">
           <select className="rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 text-[10px] text-slate-300" value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)}>
             <option value="all">All severities</option>
             <option value="alarm">Alarms</option>
@@ -53,9 +54,9 @@ export default function BottomPanel() {
             const op = e.operatorId ? world.operators.find((o) => o.id === e.operatorId) : null;
             return (
               <div key={e.id} className="flex items-start gap-2 border-b border-slate-900/80 px-1 py-1 text-[11px] last:border-b-0">
-                <span className="cn-num w-[128px] shrink-0 text-[10px] text-slate-500">{formatSimDate(e.time).replace(' UTC', '')}</span>
+                <span className="cn-num hidden w-[128px] shrink-0 text-[10px] text-slate-500 md:inline">{formatSimDate(e.time).replace(' UTC', '')}</span>
                 <span className={`shrink-0 rounded border px-1 py-0.5 text-[9px] uppercase leading-none ${SEV_STYLE[e.severity]}`}>{e.severity}</span>
-                <span className="w-[86px] shrink-0 truncate text-[10px] text-slate-500">{e.category}</span>
+                <span className="hidden w-[86px] shrink-0 truncate text-[10px] text-slate-500 md:inline">{e.category}</span>
                 <span className="min-w-0 flex-1 text-slate-300">{e.message}</span>
                 {op && (
                   <span className="hidden shrink-0 items-center gap-1 text-[10px] text-slate-500 md:flex">

@@ -40,7 +40,7 @@ The script must print `ALL CHECKS PASSED`.
 
 - Keep one pull request focused on one topic.
 - Follow the existing code style and file layout.
-- Do not commit `dist/`, `release/`, `public/cesium/`, `node_modules/`, `.freebuff/`, or any save files or world exports.
+- Do not commit `dist/`, `release/`, `public/cesium/`, `node_modules/`, `.freebuff/`, Android build output (`android/build`, `android/app/build`, `android/.gradle`), or any save files or world exports.
 - Describe what you changed and what you tested.
 - UI changes: say what you checked in a browser or in the desktop app.
 
