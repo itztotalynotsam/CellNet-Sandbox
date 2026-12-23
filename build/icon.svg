@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#16224a"/>
+      <stop offset="0.55" stop-color="#0d1730"/>
+      <stop offset="1" stop-color="#080d1c"/>
+    </linearGradient>
+    <linearGradient id="tower" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#67e8f9"/>
+      <stop offset="1" stop-color="#818cf8"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.42" r="0.55">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity="0.38"/>
+      <stop offset="0.6" stop-color="#6366f1" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#6366f1" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="base" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#a78bfa"/>
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="url(#bg)"/>
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="none" stroke="#334155" stroke-opacity="0.55" stroke-width="4"/>
+  <circle cx="256" cy="232" r="200" fill="url(#glow)"/>
+
+  <!-- signal waves -->
+  <g fill="none" stroke="url(#base)" stroke-linecap="round" stroke-width="16">
+    <path d="M168 148a124 124 0 0 0 0 176" opacity="0.95"/>
+    <path d="M344 148a124 124 0 0 1 0 176" opacity="0.95"/>
+    <path d="M120 108a194 194 0 0 0 0 256" opacity="0.55"/>
+    <path d="M392 108a194 194 0 0 1 0 256" opacity="0.55"/>
+  </g>
+
+  <!-- antenna tower -->
+  <path d="M256 128c10 0 18 8 18 18s-8 18-18 18-18-8-18-18 8-18 18-18z" fill="#34d399"/>
+  <path d="M244 176h24l44 232h-36l-20-116-20 116h-36z" fill="url(#tower)"/>
+  <path d="M238 258h36M231 300h50M224 342h64" stroke="#0b1220" stroke-width="10" stroke-linecap="round" opacity="0.75"/>
+
+  <!-- ground base -->
+  <rect x="150" y="420" width="212" height="18" rx="9" fill="url(#base)"/>
+  <rect x="190" y="392" width="132" height="12" rx="6" fill="#334155"/>
+</svg>

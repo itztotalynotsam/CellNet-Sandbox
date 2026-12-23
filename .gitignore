@@ -1,0 +1,21 @@
+# Dependencies and build output
+node_modules
+dist
+release
+.vite
+*.tsbuildinfo
+
+# Generated Cesium runtime assets (copied by scripts/copy-cesium.mjs)
+public/cesium
+
+# Local tooling
+.freebuff
+*.local
+*.log
+.DS_Store
+Thumbs.db
+
+# Local game saves and world exports — never commit personal saves
+saves/
+exports/
+*.cellnet.json
